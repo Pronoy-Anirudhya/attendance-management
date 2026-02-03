@@ -1,7 +1,9 @@
 package com.bracits.payrollmybrac.controller;
 
+import com.bracits.payrollmybrac.dto.ApiResponse;
 import com.bracits.payrollmybrac.dto.request.CreateLeaveApplicationRequest;
 import com.bracits.payrollmybrac.dto.response.LeaveApplicationResponse;
+import com.bracits.payrollmybrac.dto.response.RecallApplicationResponse;
 import com.bracits.payrollmybrac.service.LeaveApplicationService;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -23,18 +25,24 @@ public class LeaveApplicationController {
     private final LeaveApplicationService leaveApplicationService;
 
     @PostMapping
-    public ResponseEntity<LeaveApplicationResponse> createApplication(
+    public ResponseEntity<ApiResponse<LeaveApplicationResponse>> createApplication(
             @RequestBody CreateLeaveApplicationRequest request) {
-        return ResponseEntity.ok(leaveApplicationService.createLeaveApplication(request));
+        return ResponseEntity.ok(ApiResponse.success(leaveApplicationService.createLeaveApplication(request)));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<LeaveApplicationResponse> getApplication(@PathVariable UUID id) {
-        return ResponseEntity.ok(leaveApplicationService.getApplicationById(id));
+    public ResponseEntity<ApiResponse<LeaveApplicationResponse>> getApplication(@PathVariable UUID id) {
+        return ResponseEntity.ok(ApiResponse.success(leaveApplicationService.getApplicationById(id)));
     }
 
     @GetMapping
-    public ResponseEntity<Page<LeaveApplicationResponse>> getApplications(Pageable pageable) {
-        return ResponseEntity.ok(leaveApplicationService.getApplications(pageable));
+    public ResponseEntity<ApiResponse<Page<LeaveApplicationResponse>>> getApplications(Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.success(leaveApplicationService.getApplications(pageable)));
+    }
+
+    @PostMapping("/{id}/recall")
+    public ResponseEntity<ApiResponse<RecallApplicationResponse>> recallApplication(
+            @PathVariable UUID id) {
+        return ResponseEntity.ok(ApiResponse.success(leaveApplicationService.recallApplication(id)));
     }
 }

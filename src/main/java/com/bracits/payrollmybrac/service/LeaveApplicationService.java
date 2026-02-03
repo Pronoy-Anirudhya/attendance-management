@@ -3,12 +3,12 @@ package com.bracits.payrollmybrac.service;
 import com.bracits.payrollmybrac.dto.request.CreateLeaveApplicationRequest;
 import com.bracits.payrollmybrac.dto.response.LeaveApplicationResponse;
 import com.bracits.payrollmybrac.dto.response.LeaveLineResponse;
+import com.bracits.payrollmybrac.dto.response.RecallApplicationResponse;
+import com.bracits.payrollmybrac.entity.DurationType;
 import com.bracits.payrollmybrac.entity.LeaveApplication;
 import com.bracits.payrollmybrac.entity.LeaveApplicationLine;
-import com.bracits.payrollmybrac.entity.LeaveProfileLine;
 import com.bracits.payrollmybrac.entity.ProcessState;
 import com.bracits.payrollmybrac.repository.LeaveApplicationRepository;
-import com.bracits.payrollmybrac.repository.LeaveProfileLineRepository;
 import com.bracits.payrollmybrac.repository.LeaveTypeRepository;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -28,9 +28,6 @@ public class LeaveApplicationService {
 
     private final LeaveApplicationRepository leaveApplicationRepository;
     private final LeaveTypeRepository leaveTypeRepository;
-    // Note: In a real app, LeaveProfileLineRepository would exist. Creating a stub
-    // for completeness.
-    // private final LeaveProfileLineRepository leaveProfileLineRepository;
 
     @Transactional
     public LeaveApplicationResponse createLeaveApplication(CreateLeaveApplicationRequest request) {
@@ -50,7 +47,7 @@ public class LeaveApplicationService {
         // Calculate total days (simplified logic)
         long days = ChronoUnit.DAYS.between(request.getStartDate(), request.getEndDate()) + 1;
         double totalDays = (double) days;
-        if (request.getDurationType() != com.bracits.payrollmybrac.entity.DurationType.FULL_DAY) {
+        if (request.getDurationType() != DurationType.FULL_DAY) {
             totalDays = totalDays * 0.5;
         }
         application.setTotalDays(totalDays);
@@ -62,7 +59,7 @@ public class LeaveApplicationService {
             line.setId(UUID.randomUUID());
             line.setLeaveDate(request.getStartDate().plusDays(i));
             line.setLeaveDay(
-                    request.getDurationType() == com.bracits.payrollmybrac.entity.DurationType.FULL_DAY ? 1.0 : 0.5);
+                    request.getDurationType() == DurationType.FULL_DAY ? 1.0 : 0.5);
             line.setDurationType(request.getDurationType().getId());
             line.setLeaveApplication(application);
             lines.add(line);
@@ -106,6 +103,26 @@ public class LeaveApplicationService {
                         application.getProcessState().equals(ProcessState.RETURNED_FOR_CORRECTION.getId()))
                 .canWithdraw(application.getProcessState().equals(ProcessState.APPROVED.getId()))
                 .canRecall(application.getProcessState().equals(ProcessState.APPROVAL_IN_PROGRESS.getId()))
+                .build();
+    }
+
+    @Transactional
+    public RecallApplicationResponse recallApplication(UUID id) {
+        LeaveApplication application = leaveApplicationRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Leave application not found"));
+
+        if (!ProcessState.APPROVAL_IN_PROGRESS.getId().equals(application.getProcessState())) {
+            throw new RuntimeException("Only applications in APPROVAL_IN_PROGRESS state can be recalled");
+        }
+
+        application.setProcessState(ProcessState.RECALLED_FOR_CORRECTION.getId());
+        application.setRecallDate(LocalDate.now());
+        leaveApplicationRepository.save(application);
+
+        return RecallApplicationResponse.builder()
+                .id(application.getId())
+                .processState(ProcessState.RECALLED_FOR_CORRECTION)
+                .message("Leave application recalled successfully")
                 .build();
     }
 }
