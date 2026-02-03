@@ -15,6 +15,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @Entity
 @Table(name = "HR_WORK_AWAY_OFFICE")
+// @org.hibernate.annotations.SQLRestriction("DELETE_TS IS NULL")
 public class WorkAwayOffice extends StandardTenantEntity {
 
     @Column(name = "DOC_NO")
@@ -30,6 +31,10 @@ public class WorkAwayOffice extends StandardTenantEntity {
     @JoinColumn(name = "COMPANY_ID")
     @ManyToOne(fetch = FetchType.LAZY)
     private Company company;
+
+    @JoinColumn(name = "LEAVE_YEAR_ID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private LeaveYear leaveYear;
 
     @JoinColumn(name = "OPERATING_LOCATION_ID")
     @ManyToOne(fetch = FetchType.LAZY)
