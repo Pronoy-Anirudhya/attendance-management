@@ -43,4 +43,11 @@ public class StandardTenantEntity {
     @Column(name = "LAST_MODIFIED_DATE")
     @Temporal(TemporalType.TIMESTAMP)
     private Date lastModifiedDate;
+
+    // @Column(name = "DELETE_TS")
+    // @Temporal(TemporalType.TIMESTAMP)
+    // private Date deleteTs;
+
+    // @Column(name = "DELETED_BY")
+    // private String deletedBy;
 }
