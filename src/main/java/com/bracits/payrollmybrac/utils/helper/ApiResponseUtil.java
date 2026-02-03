@@ -1,0 +1,57 @@
+package com.bracits.payrollmybrac.utils.helper;
+
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+
+import java.time.Instant;
+
+public class ApiResponseUtil {
+    private ApiResponseUtil() {}
+
+    public static <T> ResponseEntity<ApiResponse<T>> success(T data, String message) {
+        ApiResponse<T> response = ApiResponse.<T>builder()
+                .success(true)
+                .message(message)
+                .data(data)
+                .timestamp(Instant.now())
+                .statusCode(HttpStatus.OK.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> failure(String message) {
+        ApiResponse<T> response = ApiResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .data(null)
+                .timestamp(Instant.now())
+                .statusCode(HttpStatus.INTERNAL_SERVER_ERROR.value())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+
+    public static <T> ResponseEntity<ApiResponse<T>> failureWithHttpStatus(String message, HttpStatus httpStatus) {
+        ApiResponse<T> response = ApiResponse.<T>builder()
+                .success(false)
+                .message(message)
+                .data(null)
+                .timestamp(Instant.now())
+                .statusCode(httpStatus.value())
+                .build();
+
+        return ResponseEntity.status(httpStatus).body(response);
+    }
+
+    public static ResponseEntity<ByteArrayResource> fileDownload(ByteArrayResource resource, String filename, String mediaType) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(MediaType.parseMediaType(mediaType))
+                .contentLength(resource.contentLength())
+                .body(resource);
+    }
+}
