@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import java.util.List;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.Date;
@@ -66,4 +68,13 @@ public class WorkAwayOffice extends StandardTenantEntity {
 
     @Column(name = "VISIT_END_TIME")
     private Date visitEndTime;
+
+    @Column(name = "MIGRATED_APPL_HISTORY")
+    private Boolean migratedApplHistory;
+
+    @Column(name = "FILE_REF_ITINERARY", length = 1024)
+    private String fileRefItinerary;
+
+    @OneToMany(mappedBy = "workAwayOffice", fetch = FetchType.LAZY)
+    private List<WorkAwayOfficeLine> workAwayOfficeLine;
 }

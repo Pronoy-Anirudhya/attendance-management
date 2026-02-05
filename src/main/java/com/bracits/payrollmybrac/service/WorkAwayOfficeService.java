@@ -1,6 +1,7 @@
 package com.bracits.payrollmybrac.service;
 
 import com.bracits.payrollmybrac.dto.response.WorkAwayOfficeResponse;
+import com.bracits.payrollmybrac.dto.response.WorkAwayOfficeLineResponse;
 import com.bracits.payrollmybrac.entity.ProcessState;
 import com.bracits.payrollmybrac.entity.WorkAwayOffice;
 import com.bracits.payrollmybrac.entity.WorkAwayType;
@@ -105,6 +106,27 @@ public class WorkAwayOfficeService {
             response.setOperatingLocationName(entity.getOperatingLocation().getName());
         }
 
+        response.setMigratedApplHistory(entity.getMigratedApplHistory());
+        response.setFileRefItinerary(entity.getFileRefItinerary());
+
+        if (entity.getWorkAwayOfficeLine() != null) {
+            List<WorkAwayOfficeLineResponse> lines = entity.getWorkAwayOfficeLine().stream()
+                    .map(this::mapLineToResponse)
+                    .collect(java.util.stream.Collectors.toList());
+            response.setLines(lines);
+        }
+
+        return response;
+    }
+
+    private com.bracits.payrollmybrac.dto.response.WorkAwayOfficeLineResponse mapLineToResponse(
+            com.bracits.payrollmybrac.entity.WorkAwayOfficeLine line) {
+        com.bracits.payrollmybrac.dto.response.WorkAwayOfficeLineResponse response = new com.bracits.payrollmybrac.dto.response.WorkAwayOfficeLineResponse();
+        response.setId(line.getId());
+        response.setAttendDate(line.getAttendDate());
+        response.setWorkingDay(line.getWorkingDay());
+        response.setVisitLocation(line.getVisitLocation());
+        response.setWeekendOrHoliday(line.getWeekendOrHoliday());
         return response;
     }
 }

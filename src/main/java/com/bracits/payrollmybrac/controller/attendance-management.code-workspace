@@ -10,5 +10,7 @@
 			"path": "../../../../../../../../../Desktop"
 		}
 	],
-	"settings": {}
+	"settings": {
+		"java.debug.settings.onBuildFailureProceed": true
+	}
 }
