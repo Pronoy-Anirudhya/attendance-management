@@ -23,4 +23,7 @@ public class WorkAwayOfficeResponse {
     private Date visitEndTime;
     private String createdBy; // requested by on UI usually matches createdBy
     private String operatingLocationName;
+    private Boolean migratedApplHistory;
+    private String fileRefItinerary;
+    private java.util.List<WorkAwayOfficeLineResponse> lines;
 }
